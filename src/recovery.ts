@@ -3,6 +3,10 @@ import type KanbanDraftVaultPlugin from './main';
 import { boardLimit, findDrafts, type Draft } from './model';
 import { isPro, LIMITS_LEAD, proNotice, proText, SEARCH_LEAD } from './pro';
 
+function formatTimestamp(ms: number): string {
+	return typeof ms === 'number' && Number.isFinite(ms) && ms > 0 ? new Date(ms).toLocaleString() : 'Unknown time';
+}
+
 export async function copyOrSelect(text: string, field: HTMLTextAreaElement, write = (value: string) => navigator.clipboard.writeText(value)): Promise<boolean> {
 	try { await write(text); return true; }
 	catch { field.value = text; field.focus(); field.select(); return false; }
@@ -71,7 +75,7 @@ export class RecoveryModal extends Modal {
 	private renderDraft(draft: Draft): void {
 		const row = this.list!.createEl('article', { cls: 'kanban-draft-vault-draft', attr: { 'data-draft-id': draft.id } });
 		row.createEl('strong', { text: draft.board, cls: 'kanban-draft-vault-board' });
-		row.createEl('p', { text: `Captured lane: ${draft.lane} · ${new Date(draft.updatedAt).toLocaleString()}`, cls: 'kanban-draft-vault-context' });
+		row.createEl('p', { text: `Captured lane: ${draft.lane} · ${formatTimestamp(draft.updatedAt)}`, cls: 'kanban-draft-vault-context' });
 		const field = row.createEl('textarea', { cls: 'kanban-draft-vault-text', attr: { readonly: '', 'aria-label': 'Draft text', rows: '3' } });
 		field.value = draft.text;
 		const buttons = row.createDiv({ cls: 'kanban-draft-vault-toolbar' });
@@ -83,7 +87,7 @@ export class RecoveryModal extends Modal {
 			details.createEl('summary', { text: `Saved versions (Pro) · ${draft.versions.length}` });
 			for (const version of draft.versions) {
 				const group = details.createDiv({ cls: 'kanban-draft-vault-version' });
-				group.createEl('p', { text: new Date(version.capturedAt).toLocaleString() });
+				group.createEl('p', { text: formatTimestamp(version.capturedAt) });
 				const text = group.createEl('textarea', { cls: 'kanban-draft-vault-text', attr: { readonly: '', 'aria-label': 'Saved version text', rows: '2' } });
 				text.value = version.text;
 				this.copyButton(group, version.text, text, 'Copy version');
@@ -99,7 +103,16 @@ export class RecoveryModal extends Modal {
 			})();
 		});
 	}
-	onClose(): void { this.off?.(); this.off = null; this.contentEl.empty(); }
+	onClose(): void {
+		this.off?.();
+		this.off = null;
+		this.list = null;
+		this.status = null;
+		this.retry = null;
+		this.search = null;
+		this.limitButton = null;
+		this.contentEl.empty();
+	}
 }
 
 export class BoardLimitsModal extends Modal {

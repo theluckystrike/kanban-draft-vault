@@ -1,13 +1,16 @@
 import { editorInfoField } from 'obsidian';
 import { EditorView, type ViewUpdate } from '@codemirror/view';
-import type { Capture } from './model';
+import { normalizeBoardPath, type Capture } from './model';
 
 export const FORM = '.kanban-plugin__item-form';
-export function captureContext(dom: HTMLElement, board: string | undefined): { board: string; lane: string } | null {
+export function captureContext(dom: HTMLElement | null | undefined, board: string | undefined): { board: string; lane: string } | null {
+	if (!dom || typeof board !== 'string') return null;
+	const normalizedBoard = normalizeBoardPath(board);
+	if (!normalizedBoard) return null;
 	const form = dom.closest(FORM);
 	const lane = form?.closest('.kanban-plugin__lane');
-	if (!form || !lane || !board) return null;
-	return { board, lane: lane.querySelector('.kanban-plugin__lane-title-text')?.textContent?.trim() || 'Unknown lane' };
+	if (!form || !lane) return null;
+	return { board: normalizedBoard, lane: lane.querySelector('.kanban-plugin__lane-title-text')?.textContent?.trim() || 'Unknown lane' };
 }
 
 /** One identity per nonempty editor session. Lane titles are context only. */
