@@ -14,7 +14,24 @@ export class KanbanDraftVaultSettingTab extends PluginSettingTab {
 	productSettingDefinitions(): SettingDefinitionItem[] {
 		return [
 			{ name: 'Local draft capture', desc: 'Capture starts in the Kanban new-card form. Open draft recovery from the command palette to copy or dismiss text. A forced app stop can lose text that has not been saved.' },
-			{ name: 'Pro catalog value', visible: () => !this.draftPlugin.pro || proNoticeKind(this.draftPlugin.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'kanban-draft-vault', surface: 'settings', detail: PRO_UI.proSummary }); } }, ...(this.draftPlugin.pro ? sponsorsSettingItems(this.draftPlugin.pro, PRO_UI) : []),
+			{
+				name: 'Pro catalog value',
+				visible: () => !this.draftPlugin.pro || proNoticeKind(this.draftPlugin.pro) === 'pitch',
+				render: (setting: Setting) => {
+					setting.settingEl.empty();
+					renderProValueCard(setting.settingEl, {
+						pluginId: 'kanban-draft-vault',
+						surface: 'settings',
+						detail: PRO_UI.proSummary,
+						proFeatures: [
+							'Keep earlier draft snapshots and copy any previous version',
+							'Search saved drafts across boards by board path, lane label, or text',
+							'Set per-board retention limits for draft count, age in days, and version history',
+						],
+					});
+				},
+			},
+			...(this.draftPlugin.pro ? sponsorsSettingItems(this.draftPlugin.pro, PRO_UI) : []),
 		];
 	}
 }
